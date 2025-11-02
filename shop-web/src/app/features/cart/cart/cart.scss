@@ -1,0 +1,130 @@
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    color: #64748b;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+}
+
+.empty {
+  text-align: center;
+  padding: 3rem;
+  border-radius: 18px;
+  border: 1px dashed rgba(148, 163, 184, 0.4);
+  background: rgba(248, 250, 252, 0.8);
+  color: #475569;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+
+  i {
+    font-size: 2.5rem;
+    color: #1d4ed8;
+  }
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.cart-layout {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 2.5fr 1fr;
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.table-wrapper {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.modern-table {
+  width: 100%;
+}
+
+.thumb {
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.muted {
+  color: #64748b;
+  margin: 0.25rem 0 0;
+}
+
+.total {
+  font-weight: 700;
+}
+
+.summary-card {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), #111827);
+  color: #fff;
+  border-radius: 24px;
+  padding: 2rem 1.75rem;
+  display: grid;
+  gap: 1rem;
+  box-shadow: 0 25px 55px rgba(15, 23, 42, 0.35);
+
+  h3 {
+    margin: 0 0 0.5rem;
+  }
+
+  .row,
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .total-row {
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.3);
+  }
+
+  .help-text {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(226, 232, 240, 0.8);
+  }
+
+  button[pbutton] {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .table-wrapper {
+    padding: 1rem;
+  }
+
+  .summary-card {
+    border-radius: 18px;
+    padding: 1.5rem;
+  }
+}

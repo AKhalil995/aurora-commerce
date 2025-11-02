@@ -1,0 +1,85 @@
+<header class="cart-header">
+  <div>
+    <h1>Your cart</h1>
+    <p>{{ items().length }} item(s) awaiting checkout.</p>
+  </div>
+  <a routerLink="/products" class="link">
+    <i class="pi pi-arrow-left"></i>
+    Continue shopping
+  </a>
+</header>
+
+@if (isEmpty()) {
+<section class="empty">
+  <i class="pi pi-shopping-bag"></i>
+  <h3>Your cart is feeling light</h3>
+  <p>Add products to unlock fast checkout and exclusive perks.</p>
+  <a routerLink="/products" pButton label="Browse products"></a>
+</section>
+} @else {
+<section class="cart-layout">
+  <div class="table-wrapper">
+    <p-table [value]="items()" class="p-datatable-sm modern-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th></th>
+          <th>Product</th>
+          <th class="text-center">Quantity</th>
+          <th class="text-end">Total</th>
+          <th></th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-i>
+        <tr>
+          <td>
+            <img
+              [src]="i.thumbnail || 'https://via.placeholder.com/80?text=No+Img'"
+              width="72"
+              height="72"
+              class="thumb"
+              [alt]="i.title"
+            />
+          </td>
+          <td>
+            <h4>{{ i.title }}</h4>
+            <p class="muted">Unit: {{ i.unitPrice | currency : 'USD' }}</p>
+          </td>
+          <td class="text-center">
+            <p-inputNumber
+              [(ngModel)]="i.quantity"
+              [min]="0"
+              [showButtons]="true"
+              [inputId]="'qty-' + i.productId"
+              (onInput)="onQtyInput(i.productId, $event)"
+            ></p-inputNumber>
+          </td>
+          <td class="text-end total">{{ i.lineTotal | currency : 'USD' }}</td>
+          <td class="text-end">
+            <button pButton type="button" icon="pi pi-times" severity="danger" (click)="remove(i.productId)"></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <aside class="summary-card">
+    <h3>Order summary</h3>
+    <div class="row">
+      <span>Subtotal</span>
+      <strong>{{ subtotal() | currency : 'USD' }}</strong>
+    </div>
+    <div class="row">
+      <span>Shipping</span>
+      <strong>{{ shipping() === 0 ? 'Free' : (shipping() | currency : 'USD') }}</strong>
+    </div>
+    <div class="total-row">
+      <span>Estimated total</span>
+      <strong>{{ estimatedTotal() | currency : 'USD' }}</strong>
+    </div>
+    <p class="help-text">Taxes calculated during checkout. Free shipping on orders over $100.</p>
+    <button pButton type="button" label="Proceed to checkout" icon="pi pi-lock" routerLink="/checkout"></button>
+    <button pButton type="button" label="Clear cart" severity="secondary" (click)="clear()"></button>
+  </aside>
+</section>
+}

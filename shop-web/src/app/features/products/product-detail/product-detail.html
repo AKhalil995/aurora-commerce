@@ -1,0 +1,179 @@
+<p-button label="Back to catalogue" icon="pi pi-arrow-left" link routerLink="/products"></p-button>
+
+@if (loading()) {
+<section class="detail-skeleton">
+  <div class="panel"></div>
+  <div class="panel"></div>
+</section>
+} @else if (error()) {
+<div class="error-card">
+  <i class="pi pi-info-circle"></i>
+  <span>{{ error() }}</span>
+</div>
+} @else if (p) {
+<section class="detail-shell">
+  <div class="media-column">
+    <div class="hero-frame">
+      <img [src]="currentImage()" [alt]="p.title" />
+    </div>
+    <div class="thumb-strip">
+      @for (img of gallery(); let i = $index; track img) {
+      <button
+        type="button"
+        class="thumb"
+        [class.active]="i === activeImage()"
+        (click)="selectImage(i)"
+      >
+        <img [src]="img" [alt]="p.title + ' alternate view ' + (i + 1)" />
+      </button>
+      }
+    </div>
+  </div>
+
+  <div class="info-column">
+    <div class="breadcrumbs">
+      <span>{{ p.category | titlecase }}</span>
+      <span>•</span>
+      <span>{{ p.brand || 'Unbranded' }}</span>
+    </div>
+
+    <h1>{{ p.title }}</h1>
+    <p class="lead">{{ p.description }}</p>
+
+    <div class="rating-row">
+      <p-rating [ngModel]="p.rating" [readonly]="true"></p-rating>
+      <span>{{ p.rating | number : '1.1-1' }} · {{ p.reviews.length }} reviews</span>
+    </div>
+
+    <div class="pricing">
+      <div>
+        <span class="current">{{ priceAfterDiscount() | currency : 'USD' }}</span>
+        @if (p.discountPercentage) {
+        <span class="compare"><s>{{ p.price | currency : 'USD' }}</s></span>
+        <span class="badge">Save {{ p.discountPercentage | number : '1.0-0' }}%</span>
+        }
+      </div>
+      <span class="note">Flexible instalments available at checkout.</span>
+    </div>
+
+    <div class="logistics">
+      <p-tag
+        [severity]="p.stock === 0 ? 'danger' : p.stock < 5 ? 'warning' : 'success'"
+        [value]="availabilityBadge()"
+      ></p-tag>
+      <span>Ships within {{ p.shippingInformation || '2-5 business days' }}</span>
+    </div>
+
+    <div class="cta-card">
+      <div class="qty">
+        <label for="qty">Quantity</label>
+        <p-inputNumber
+          inputId="qty"
+          [(ngModel)]="qty"
+          [min]="1"
+          [max]="p.stock || 1"
+          [showButtons]="true"
+        ></p-inputNumber>
+      </div>
+      <div class="actions">
+        <button
+          pButton
+          type="button"
+          label="Add to cart"
+          icon="pi pi-shopping-cart"
+          [disabled]="p.stock === 0"
+          (click)="add()"
+        ></button>
+        <button
+          pButton
+          type="button"
+          label="Buy now"
+          icon="pi pi-bolt"
+          severity="secondary"
+          [disabled]="p.stock === 0"
+          routerLink="/checkout"
+        ></button>
+      </div>
+      <p class="assurance">
+        <i class="pi pi-shield"></i>
+        Secure checkout · 30-day returns · Dedicated support
+      </p>
+    </div>
+
+    @if (highlights().length) {
+    <section class="highlights">
+      <h3>Key highlights</h3>
+      <ul>
+        @for (item of highlights(); track item) {
+        <li>{{ item }}</li>
+        }
+      </ul>
+    </section>
+    }
+  </div>
+</section>
+
+<section class="detail-panels">
+  <article class="panel">
+    <h3>Product overview</h3>
+    <p>{{ p.description }}</p>
+  </article>
+
+  <article class="panel">
+    <h3>Specifications</h3>
+    <ul class="specs">
+      @for (spec of specEntries(); track spec.label) {
+      <li>
+        <span>{{ spec.label }}</span>
+        <strong>{{ spec.value }}</strong>
+      </li>
+      }
+    </ul>
+  </article>
+
+  @if (dimensions()) {
+  <article class="panel">
+    <h3>Dimensions</h3>
+    <table>
+      <tr>
+        <th>Width</th>
+        <td>{{ dimensions()!.width }} cm</td>
+      </tr>
+      <tr>
+        <th>Height</th>
+        <td>{{ dimensions()!.height }} cm</td>
+      </tr>
+      <tr>
+        <th>Depth</th>
+        <td>{{ dimensions()!.depth }} cm</td>
+      </tr>
+    </table>
+  </article>
+  }
+</section>
+
+@if (p.reviews.length) {
+<section class="reviews">
+  <header>
+    <h3>Customer feedback</h3>
+    <span>{{ p.reviews.length }} verified reviews</span>
+  </header>
+  <div class="reviews-grid">
+    @for (r of p.reviews; track r.reviewerEmail) {
+    <article class="review-card">
+      <div class="header">
+        <div>
+          <h4>{{ r.reviewerName || 'Anonymous' }}</h4>
+          <span>{{ r.date }}</span>
+        </div>
+        <p-rating [ngModel]="r.rating" [readonly]="true"></p-rating>
+      </div>
+      <p>{{ r.comment }}</p>
+    </article>
+    }
+  </div>
+</section>
+}
+} @else {
+<p class="error-card">Product unavailable.</p>
+}

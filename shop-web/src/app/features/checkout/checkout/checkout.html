@@ -1,0 +1,268 @@
+<section class="checkout">
+  <header class="hero">
+    <div>
+      <h1>Checkout</h1>
+      <p>Secure payments and fast, trackable delivery.</p>
+    </div>
+    <a routerLink="/cart" class="link">
+      <i class="pi pi-arrow-left"></i>
+      Back to cart
+    </a>
+  </header>
+
+  @if (orderPlaced()) {
+  <section class="confirmation">
+    <i class="pi pi-check-circle"></i>
+    <h2>Thank you for your order!</h2>
+    <p>Your confirmation number is <strong>{{ orderNumber() }}</strong>.</p>
+    <p>We sent a copy of your receipt to {{ form.email || 'your inbox' }}.</p>
+    <p>Your card has been authorised for {{ confirmedTotal() | currency : 'USD' }}.</p>
+    <div class="actions">
+      <a routerLink="/products" pButton label="Continue shopping"></a>
+      <a routerLink="/cart" pButton label="View cart" severity="secondary"></a>
+    </div>
+  </section>
+  } @else {
+  <section class="layout">
+    <form #checkoutForm="ngForm" (ngSubmit)="placeOrder(checkoutForm)" class="form-card">
+      <section class="card">
+        <h3>Contact information</h3>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input
+            pInputText
+            id="name"
+            name="name"
+            required
+            [(ngModel)]="form.name"
+            placeholder="Jane Doe"
+          />
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              pInputText
+              id="email"
+              type="email"
+              name="email"
+              required
+              [(ngModel)]="form.email"
+              placeholder="jane@aurora.com"
+            />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input
+              pInputText
+              id="phone"
+              name="phone"
+              [(ngModel)]="form.phone"
+              placeholder="+1 555 0100"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Shipping address</h3>
+        <div class="field">
+          <label for="address">Street address</label>
+          <input
+            pInputText
+            id="address"
+            name="address"
+            required
+            [(ngModel)]="form.address"
+            placeholder="123 Market Street"
+          />
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="city">City</label>
+            <input
+              pInputText
+              id="city"
+              name="city"
+              required
+              [(ngModel)]="form.city"
+              placeholder="San Francisco"
+            />
+          </div>
+          <div class="field">
+            <label for="state">State</label>
+            <select id="state" name="state" required [(ngModel)]="form.state">
+              <option value="" disabled>Select state</option>
+              @for (s of states; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+          <div class="field">
+            <label for="zip">ZIP</label>
+            <input
+              pInputText
+              id="zip"
+              name="zip"
+              required
+              [(ngModel)]="form.zip"
+              placeholder="94105"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Delivery</h3>
+        <div class="option">
+          <label>
+            <input
+              type="radio"
+              name="shipping"
+              value="standard"
+              [(ngModel)]="shippingSelection"
+              required
+            />
+            <div>
+              <strong>Standard</strong>
+              <span>5-7 business days · {{ subtotal() >= 100 ? 'Free' : '$8.00' }}</span>
+            </div>
+          </label>
+        </div>
+        <div class="option">
+          <label>
+            <input
+              type="radio"
+              name="shipping"
+              value="express"
+              [(ngModel)]="shippingSelection"
+            />
+            <div>
+              <strong>Express</strong>
+              <span>2-3 business days · $24.00</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Payment</h3>
+        <div class="option">
+          <label>
+            <input
+              type="radio"
+              name="payment"
+              value="card"
+              [(ngModel)]="paymentSelection"
+              required
+            />
+            <div>
+              <strong>Credit or debit card</strong>
+              <span>Visa, Mastercard, Amex</span>
+            </div>
+          </label>
+        </div>
+        <div class="option">
+          <label>
+            <input
+              type="radio"
+              name="payment"
+              value="paypal"
+              [(ngModel)]="paymentSelection"
+            />
+            <div>
+              <strong>PayPal</strong>
+              <span>Redirect to PayPal to complete</span>
+            </div>
+          </label>
+        </div>
+
+        @if (paymentSelection === 'card') {
+        <div class="grid mt">
+          <div class="field full">
+            <label for="card">Card number</label>
+            <input
+              pInputText
+              id="card"
+              name="card"
+              required
+              [(ngModel)]="form.card"
+              placeholder="4242 4242 4242 4242"
+            />
+          </div>
+          <div class="field">
+            <label for="expiry">Expiry</label>
+            <input
+              pInputText
+              id="expiry"
+              name="expiry"
+              required
+              [(ngModel)]="form.expiry"
+              placeholder="MM/YY"
+            />
+          </div>
+          <div class="field">
+            <label for="cvv">CVV</label>
+            <input
+              pInputText
+              id="cvv"
+              name="cvv"
+              required
+              [(ngModel)]="form.cvv"
+              placeholder="123"
+            />
+          </div>
+        </div>
+        }
+      </section>
+
+      <section class="card">
+        <h3>Order notes</h3>
+        <textarea
+          rows="3"
+          name="notes"
+          [(ngModel)]="form.notes"
+          placeholder="Delivery instructions or gift message"
+        ></textarea>
+      </section>
+
+      @if (showErrors()) {
+      <p class="error">Please complete the highlighted fields to continue.</p>
+      }
+
+      <button pButton type="submit" label="Place order" icon="pi pi-lock" class="submit"></button>
+    </form>
+
+    <aside class="summary">
+      <div class="card">
+        <h3>Order summary</h3>
+        <ul class="items">
+          @for (item of items(); track item.productId) {
+          <li>
+            <div class="info">
+              <span>{{ item.title }}</span>
+              <small>{{ item.quantity }} × {{ item.unitPrice | currency : 'USD' }}</small>
+            </div>
+            <strong>{{ item.lineTotal | currency : 'USD' }}</strong>
+          </li>
+          }
+        </ul>
+        <div class="row">
+          <span>Subtotal</span>
+          <strong>{{ subtotal() | currency : 'USD' }}</strong>
+        </div>
+        <div class="row">
+          <span>Shipping</span>
+          <strong>{{ shipping() === 0 ? 'Free' : (shipping() | currency : 'USD') }}</strong>
+        </div>
+        <div class="row total">
+          <span>Total</span>
+          <strong>{{ total() | currency : 'USD' }}</strong>
+        </div>
+        <p class="footnote">Estimated delivery: {{ estimatedDelivery() }}.</p>
+        <p class="footnote muted">
+          By placing this order you agree to our terms of service and privacy policy.
+        </p>
+      </div>
+    </aside>
+  </section>
+  }
+</section>

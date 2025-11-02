@@ -1,0 +1,79 @@
+<header class="topbar">
+  <div class="brand">
+    <a routerLink="/products" class="logo">Aurora Commerce</a>
+    <p class="tagline">Curated products, crafted experiences.</p>
+  </div>
+
+  <div class="search" role="search">
+    <i class="pi pi-search"></i>
+    <input [(ngModel)]="query" placeholder="Search products, brands, or SKU" aria-label="Search catalogue" />
+    @if (query) {
+    <button class="clear" type="button" (click)="resetSearch()" aria-label="Clear search">
+      <i class="pi pi-times"></i>
+    </button>
+    }
+  </div>
+
+  <nav class="primary-nav">
+    @for (link of navLinks; track link.path) {
+    <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+    }
+    <a routerLink="/cart" class="cart-pill">
+      <i class="pi pi-shopping-cart"></i>
+      <span>Cart</span>
+      <span class="badge">{{ cart.count() }}</span>
+    </a>
+  </nav>
+</header>
+
+<section class="pill-strip">
+  @for (pill of featuredPills(); track pill) {
+  <span class="pill">{{ pill }}</span>
+  }
+</section>
+
+<nav class="category-nav">
+  <div class="label">Categories</div>
+  <div class="chips">
+    @for (c of categories(); track c) {
+    <button class="chip" [class.active]="c === activeCategory()" (click)="setCat(c)">
+      {{ c | titlecase }}
+    </button>
+    }
+  </div>
+</nav>
+
+@if (products.loading()) {
+<div class="loading-bar"></div>
+}
+
+<main class="page">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="site-footer">
+  <section class="footer-grid">
+    <div>
+      <h4>Aurora Commerce</h4>
+      <p>Premium goods and delightful customer experiences, powered by modern tech.</p>
+    </div>
+    <div>
+      <h5>Support</h5>
+      <ul>
+        <li><a href="#">Shipping &amp; returns</a></li>
+        <li><a href="#">Privacy policy</a></li>
+        <li><a href="#">Terms of service</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Stay in touch</h5>
+      <p>Join our newsletter for curated drops every week.</p>
+      <form>
+        <label class="visually-hidden" for="newsletter-email">Email address</label>
+        <input id="newsletter-email" type="email" placeholder="you@example.com" />
+        <button type="button">Subscribe</button>
+      </form>
+    </div>
+  </section>
+  <p class="copy">© {{ currentYear }} Aurora Commerce. Crafted for demonstration.</p>
+</footer>

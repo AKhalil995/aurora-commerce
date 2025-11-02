@@ -1,0 +1,53 @@
+<article class="product-card">
+  <div class="media">
+    <a [routerLink]="['/products', p.id]" aria-label="View {{ p.title }} details">
+      <img
+        [src]="p.thumbnail || 'https://via.placeholder.com/400x500?text=Image+coming+soon'"
+        [alt]="p.title"
+      />
+    </a>
+    <span *ngIf="p.discountPercentage != null" class="label discount"
+      >-{{ p.discountPercentage | number : '1.0-0' }}%</span
+    >
+    <span *ngIf="p.category" class="label category">{{ p.category | titlecase }}</span>
+  </div>
+
+  <div class="content">
+    <div class="top-line">
+      <span *ngIf="p.brand" class="badge brand">{{ p.brand }}</span>
+      <span
+        class="stock"
+        [class.low]="p.stock > 0 && p.stock < 5"
+        [class.out]="p.stock === 0"
+      >
+        {{ p.stock === 0 ? 'Out of stock' : p.stock < 5 ? 'Low stock · ' + p.stock + ' left' : 'In stock' }}
+      </span>
+    </div>
+
+    <a [routerLink]="['/products', p.id]" class="title">{{ p.title }}</a>
+
+    <div class="rating">
+      <i class="pi pi-star-fill"></i>
+      <span>{{ p.rating | number : '1.1-1' }}</span>
+    </div>
+
+    <div class="price-row">
+      <span class="price">
+        {{ (p.price * (100 - (p.discountPercentage ?? 0))) / 100 | currency : 'USD' }}
+      </span>
+      <span *ngIf="p.discountPercentage != null" class="compare">{{ p.price | currency : 'USD' }}</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button
+      pButton
+      type="button"
+      label="Add to cart"
+      icon="pi pi-shopping-cart"
+      [disabled]="p.stock === 0"
+      (click)="add(p.id)"
+    ></button>
+    <a [routerLink]="['/products', p.id]" class="link">View details</a>
+  </div>
+</article>

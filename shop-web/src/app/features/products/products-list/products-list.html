@@ -1,0 +1,135 @@
+<section class="catalog-layout">
+  <aside class="filters">
+    <div class="filters-card">
+      <header>
+        <h3>Refine results</h3>
+        <p>Adjust filters to discover the perfect product.</p>
+      </header>
+
+      <div class="filter-group">
+        <label for="brand-select">Brand</label>
+        <select id="brand-select" [ngModel]="currentBrand()" (ngModelChange)="onBrandChange($event)">
+          <option value="all">All brands</option>
+          @for (b of brands(); track b) {
+          <option [value]="b">{{ b }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="label-row">
+          <label>Price range</label>
+          @if (meta()) {
+          <span>${{ priceRangeValue(meta()!.minPrice, meta()!.maxPrice)[0] | number : '1.0-0' }} –
+            ${{ priceRangeValue(meta()!.minPrice, meta()!.maxPrice)[1] | number : '1.0-0' }}</span>
+          }
+        </div>
+        <p-slider
+          [range]="true"
+          [step]="1"
+          [ngModel]="meta() ? priceRangeValue(meta()!.minPrice, meta()!.maxPrice) : [0, 0]"
+          [min]="meta()?.minPrice ?? 0"
+          [max]="meta()?.maxPrice ?? 1000"
+          (ngModelChange)="onPriceChange($event)"
+          (onSlideEnd)="applyPriceFilter()"
+        ></p-slider>
+      </div>
+
+      <div class="filter-group">
+        <div class="label-row">
+          <label>Minimum rating</label>
+          <span *ngIf="ratingModel() > 0">★ {{ ratingModel() }}</span>
+        </div>
+        <p-rating [ngModel]="ratingModel()" (ngModelChange)="onRatingSelect($event)" [stars]="5"></p-rating>
+        @if (ratingModel() > 0) {
+        <button type="button" class="clear-rating" (click)="onRatingSelect(0)">Clear</button>
+        }
+      </div>
+
+      <div class="filter-group stock-toggle">
+        <p-checkbox
+          inputId="in-stock"
+          [binary]="true"
+          [ngModel]="stockOnly()"
+          (ngModelChange)="toggleStockOnly($event)"
+        ></p-checkbox>
+        <label for="in-stock">Show only items in stock</label>
+      </div>
+
+      <button pButton type="button" label="Reset filters" severity="secondary" (click)="resetFilters()"></button>
+    </div>
+  </aside>
+
+  <section class="results">
+    <div class="results-toolbar">
+      <div>
+        <p class="summary">
+          @if (pageCount()) {
+          <span>
+            Showing {{ startIndex() }} – {{ endIndex() }} of {{ svc.total() }} results
+          </span>
+          } @else {
+          <span>No products match the current filters.</span>
+          }
+          @if (stockOnly()) { <span class="chip chip-inline">In stock only</span> }
+        </p>
+      </div>
+      <div class="controls">
+        <p-selectButton
+          [options]="sortOptions"
+          [ngModel]="svc.sort()"
+          (ngModelChange)="onSortChange($event)"
+          optionLabel="label"
+          optionValue="value"
+          ariaLabelledBy="Sort by"
+        >
+        </p-selectButton>
+      </div>
+    </div>
+
+    @if (svc.error()) {
+    <div class="error-card">
+      <i class="pi pi-info-circle"></i>
+      <div>
+        <h4>We hit a snag</h4>
+        <p>{{ svc.error() }}</p>
+        <button pButton type="button" label="Try again" (click)="svc.refresh()"></button>
+      </div>
+    </div>
+    } @else if (svc.loading()) {
+    <section class="products-grid">
+      @for (s of [0,1,2,3,4,5,6,7,8,9]; track s) {
+      <div class="skel card">
+        <div class="skel image"></div>
+        <div class="skel line"></div>
+        <div class="skel line short"></div>
+      </div>
+      }
+    </section>
+    } @else if (visibleItems().length === 0) {
+    <div class="empty">
+      <i class="pi pi-compass"></i>
+      <h4>No products match your filters</h4>
+      <p>Adjust filters or clear them to explore our full catalogue.</p>
+      <button pButton type="button" label="Clear filters" (click)="resetFilters()"></button>
+    </div>
+    } @else {
+    <section class="products-grid">
+      @for (p of visibleItems(); track trackById($index, p)) {
+      <app-product-card [p]="p" [add]="addToCart"></app-product-card>
+      }
+    </section>
+    }
+
+    @if (svc.total() > 0) {
+    <p-paginator
+      [rows]="svc.pageSize()"
+      [totalRecords]="svc.total()"
+      [first]="(svc.page() - 1) * svc.pageSize()"
+      [rowsPerPageOptions]="[12, 24, 48]"
+      (onPageChange)="onPageChange($event)"
+    >
+    </p-paginator>
+    }
+  </section>
+</section>
